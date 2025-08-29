@@ -121,7 +121,7 @@ app.use("/v2", v2Router);
 app.use(adminRouter);
 app.use(domainFrequencyRouter);
 
-const DEFAULT_PORT = process.env.PORT ?? 3002;
+const DEFAULT_PORT = process.env.SERVER_PORT ?? 3002;
 const HOST = process.env.HOST ?? "localhost";
 
 function startServer(port = DEFAULT_PORT) {
