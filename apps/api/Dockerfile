@@ -24,7 +24,10 @@ RUN apt-get update && apt-get install -y \
     curl \
     build-essential \
     pkg-config \
-    && rm -rf /var/lib/apt/lists/*
+    python3 \
+    python3-distutils \
+ && ln -sf /usr/bin/python3 /usr/bin/python \
+ && rm -rf /var/lib/apt/lists/*
 
 # Install Rust
 ENV RUSTUP_HOME=/usr/local/rustup \

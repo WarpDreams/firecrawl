@@ -2,6 +2,12 @@ FROM node:18-slim
 
 WORKDIR /usr/src/app
 COPY package*.json ./
+RUN apt-get update && apt-get install -y \
+    python3 \
+    python3-distutils \
+    build-essential \
+ && ln -sf /usr/bin/python3 /usr/bin/python \
+ && rm -rf /var/lib/apt/lists/*
 RUN npm install
 
 COPY . .
