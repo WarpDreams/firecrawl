@@ -890,6 +890,24 @@ export async function performLLMExtract(
 
     // let generationOptions = { ...originalOptions }; // Start with original options
 
+    const preferOllama = Boolean(process.env.OLLAMA_BASE_URL);
+    const preferVertex = Boolean(process.env.VERTEX_CREDENTIALS);
+    const hasOpenAI = Boolean(process.env.OPENAI_API_KEY);
+
+    const primaryModel = preferOllama
+      ? getModel(process.env.MODEL_NAME ?? "gpt-4o-mini")
+      : preferVertex
+        ? getModel("gemini-2.5-flash-lite", "vertex")
+        : getModel("gpt-4o-mini", "openai");
+
+    const fallbackModel = preferOllama
+      ? hasOpenAI
+        ? getModel("gpt-4o", "openai")
+        : primaryModel
+      : preferVertex
+        ? getModel("gpt-4o-mini", "openai")
+        : getModel("gpt-4o", "openai");
+
     const generationOptions: GenerateCompletionsOptions = {
       logger: meta.logger.child({
         method: "performLLMExtract/generateCompletions",
@@ -897,8 +915,8 @@ export async function performLLMExtract(
       options: jsonFormat,
       markdown: document.markdown,
       previousWarning: document.warning,
-      model: getModel("gpt-4o-mini", "openai"),
-      retryModel: getModel("gpt-4o", "openai"),
+      model: primaryModel,
+      retryModel: fallbackModel,
       costTrackingOptions: {
         costTracking: meta.costTracking,
         metadata: {
